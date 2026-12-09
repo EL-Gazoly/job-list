@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { bumpMeta } from "@/lib/db";
-import { aw, configured, dbPath } from "@/lib/appwrite";
+import { configured, patch } from "@/lib/convex";
 import { STATUS_VALUES } from "@/lib/status";
 
 const hits = new Map<string, number[]>();
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   if (status) { data.status = status; data.signal = ""; data.signal_note = ""; data.signal_at = ""; }   // tagging confirms/dismisses any email suggestion
   if (clearSignal) { data.signal = ""; data.signal_note = ""; data.signal_at = ""; }
   if (date) data.applied_on = date;
-  try { await aw("PATCH", `${dbPath("applications")}/${id}`, { data }); }
+  try { await patch("applications", id, data); }
   catch (e) { return bad((e as { status?: number }).status === 404 ? "Job not found" : "Could not save. Try again.", 502); }
   revalidatePath("/");
   await bumpMeta();

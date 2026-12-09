@@ -1,0 +1,21 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+// Every table keeps the Appwrite column names (snake_case strings) so the app, the sync
+// scripts and the migrated data stay 1:1. `extId` is the old Appwrite row id (sha1 hex),
+// `extCreated` the old $createdAt (ISO), so ordering and ids survive the migration.
+const s = v.optional(v.string());
+const base = { extId: v.string(), extCreated: v.string() };
+const table = (fields: Record<string, ReturnType<typeof v.optional>>, extra?: (t: any) => any) => {
+  const t = defineTable({ ...base, ...fields }).index("by_ext", ["extId"]).index("by_created", ["extCreated"]);
+  return extra ? extra(t) : t;
+};
+
+export default defineSchema({
+  applications: table({ company: s, role: s, region: s, status: s, applied_on: s, link: s, ask: s, notes: s, description: s, website: s, route: s, visa: s, signal: s, signal_note: s, signal_at: s }),
+  jobs: table({ source: s, title: s, company: s, location: s, salary: s, url: s, posted: s, applied_status: s, fetched_at: s }),
+  packs: table({ company: s, role: s, link: s, route: s, visa: s, website: s, reason: s, apply_via: s, status: s, created: s, updated: s, cover_letter: s, answers: s, cv_md: s, cv_pdf: s }, (t) => t.index("by_status", ["status", "extCreated"])),
+  skipped: table({ company: s, title: s, location: s, route: s, url: s, reason: s, source: s, status: s, created: s, note: s }, (t) => t.index("by_status", ["status", "extCreated"])),
+  runs: table({ started: s, mode: s, status: s, reason: s, sent_today: s, cap: s, summary: s }),
+  settings: table({ rev: s, enabled: s, dailyCap: s, hourStart: s, hourEnd: s, state: s, last_check: s, sent_today: s, updated: s }),
+});

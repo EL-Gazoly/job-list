@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Appwrite free-plan budget (hard rule)
 
-The project is on Appwrite Cloud free tier. Every row written costs a request and polling
+The project was on Appwrite Cloud free tier and is migrating to Convex (`convex/`, `src/lib/convex.ts`, `scripts/convex.mjs`); the same discipline applies. Every row written costs a request and polling
 costs reads — the plan was exceeded once by pure churn, not by data volume (all rows
 together were well under 1 MB).
 
@@ -33,12 +33,12 @@ together were well under 1 MB).
 
 ## Read budget (the resource that actually ran out)
 
-Appwrite bills **document reads**, so the number of *rows* a request touches matters more
+Appwrite billed **document reads** (keep reads low on Convex too), so the number of *rows* a request touches matters more
 than the number of requests. 158 applications = 158 reads.
 
 - `/api/live` must compare the `settings/meta` `rev` stamp **before** reading anything bulky;
   an unchanged poll costs exactly 1 read. Every mutation bumps `rev` (`bumpMeta()` in
-  `src/lib/db.ts`; `sync-appwrite.mjs` and `auto-status.mjs` bump it too).
+  `src/lib/db.ts`; `sync-convex.mjs` and `auto-status.mjs` bump it too).
 - The board polls **60s idle** (4s only briefly after an action) and pauses while the tab is
   hidden. Never reintroduce a 5s poll — that was 115k reads per open hour.
 - `/` is ISR (`revalidate = 300`), not `force-dynamic`. Mutations call `revalidatePath("/")`,

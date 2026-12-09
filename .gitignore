@@ -44,3 +44,5 @@ next-env.d.ts
 
 graphify-out/
 .sync-manifest.json
+
+migration-export/

@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { bumpMeta } from "@/lib/db";
-import { aw, configured, dbPath, docId } from "@/lib/appwrite";
+import { configured, docId, upsert } from "@/lib/convex";
 
 export const dynamic = "force-dynamic";
 const hits = new Map<string, number[]>();           // best-effort per-instance rate limit
@@ -35,8 +35,7 @@ export async function POST(req: Request) {
   const data = { company, role, region: clean(b.region, 20) === "egypt" ? "egypt" : "abroad", status: "applied", applied_on: new Date().toISOString().slice(0, 10), link: "", ask: "", notes: "", description, website: site, route: ROUTES.includes(clean(b.route, 20)) ? clean(b.route, 20) : "", visa: b.visa === true ? "Visa / relocation support" : "" };
   const id = docId(`${company}|${role}`);
   try {
-    try { await aw("POST", dbPath("applications"), { rowId: id, data }); }
-    catch (e) { if ((e as { status?: number }).status === 409) await aw("PATCH", `${dbPath("applications")}/${id}`, { data }); else throw e; }
+    await upsert("applications", id, data);
   } catch { return bad("Could not save. Try again.", 502); }
   revalidatePath("/");
   await bumpMeta();

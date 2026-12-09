@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { bumpMeta } from "@/lib/db";
-import { aw, configured, dbPath } from "@/lib/appwrite";
+import { configured, patch } from "@/lib/convex";
 
 const hits = new Map<string, number[]>();
 const sha = (s: string) => createHash("sha256").update(s).digest();
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   if (b.hourStart !== undefined) { const n = int(b.hourStart, 0, 23); if (n === null) return bad("Start hour must be 0 to 23"); data.hourStart = String(n); }
   if (b.hourEnd !== undefined) { const n = int(b.hourEnd, 1, 24); if (n === null) return bad("End hour must be 1 to 24"); data.hourEnd = String(n); }
   if (Object.keys(data).length === 2) return bad("Nothing to change");
-  try { await aw("PATCH", `${dbPath("settings")}/auto`, { data }); } catch { return bad("Could not save. Try again.", 502); }
+  try { await patch("settings", "auto", data); } catch { return bad("Could not save. Try again.", 502); }
   revalidatePath("/");
   await bumpMeta();
   return NextResponse.json({ ok: true });

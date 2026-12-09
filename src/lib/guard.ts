@@ -10,4 +10,3 @@ export const limited = (req: Request, bucket: string, max: number) => {
   return recent.length >= max;
 };
 export const HEX32 = /^[a-f0-9]{32}$/;
-export const q = (...parts: string[]) => parts.map((x) => `queries[]=${encodeURIComponent(x)}`).join("&");
