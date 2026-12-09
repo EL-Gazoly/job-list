@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { bumpMeta } from "@/lib/db";
 import { aw, configured, dbPath } from "@/lib/appwrite";
 import { HEX32, codeOk, headerCode, limited, q } from "@/lib/guard";
 
@@ -26,5 +27,6 @@ export async function POST(req: Request) {
   try { await aw("PATCH", `${dbPath("skipped")}/${id}`, { data: { status: action === "approve" ? "approved" : "dismissed" } }); }
   catch (e) { return no((e as { status?: number }).status === 404 ? "Job not found" : "Could not save. Try again.", 502); }
   revalidatePath("/");
+  await bumpMeta();
   return NextResponse.json({ ok: true });
 }

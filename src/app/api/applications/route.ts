@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { bumpMeta } from "@/lib/db";
 import { aw, configured, dbPath, docId } from "@/lib/appwrite";
 
 export const dynamic = "force-dynamic";
@@ -38,5 +39,6 @@ export async function POST(req: Request) {
     catch (e) { if ((e as { status?: number }).status === 409) await aw("PATCH", `${dbPath("applications")}/${id}`, { data }); else throw e; }
   } catch { return bad("Could not save. Try again.", 502); }
   revalidatePath("/");
+  await bumpMeta();
   return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { bumpMeta } from "@/lib/db";
 import { aw, configured, dbPath } from "@/lib/appwrite";
 import { STATUS_VALUES } from "@/lib/status";
 
@@ -30,5 +31,6 @@ export async function POST(req: Request) {
   try { await aw("PATCH", `${dbPath("applications")}/${id}`, { data }); }
   catch (e) { return bad((e as { status?: number }).status === 404 ? "Job not found" : "Could not save. Try again.", 502); }
   revalidatePath("/");
+  await bumpMeta();
   return NextResponse.json({ ok: true });
 }

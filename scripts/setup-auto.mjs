@@ -2,7 +2,7 @@ import { aw, DB } from "./appwrite.mjs";
 const exists = async (fn) => { try { await fn(); return true; } catch (e) { if (e.status === 404) return false; throw e; } };
 const SCHEMA = {
   runs: [["started", "s", 30], ["mode", "s", 10], ["status", "s", 20], ["reason", "s", 200], ["sent_today", "s", 6], ["cap", "s", 6], ["summary", "m"]],
-  settings: [["enabled", "s", 6], ["dailyCap", "s", 6], ["hourStart", "s", 4], ["hourEnd", "s", 4], ["state", "s", 200], ["last_check", "s", 30], ["sent_today", "s", 6], ["updated", "s", 30]],
+  settings: [[ "rev", "s", 40], ["enabled", "s", 6], ["dailyCap", "s", 6], ["hourStart", "s", 4], ["hourEnd", "s", 4], ["state", "s", 200], ["last_check", "s", 30], ["sent_today", "s", 6], ["updated", "s", 30]],
 };
 for (const [t, cols] of Object.entries(SCHEMA)) {
   if (!(await exists(() => aw("GET", `/tablesdb/${DB}/tables/${t}`)))) { await aw("POST", `/tablesdb/${DB}/tables`, { tableId: t, name: t, permissions: [], rowSecurity: false }); console.log("created table", t); }

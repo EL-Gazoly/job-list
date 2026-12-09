@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { bumpMeta } from "@/lib/db";
 import { aw, configured, dbPath } from "@/lib/appwrite";
 
 const hits = new Map<string, number[]>();
@@ -26,5 +27,6 @@ export async function POST(req: Request) {
   if (Object.keys(data).length === 2) return bad("Nothing to change");
   try { await aw("PATCH", `${dbPath("settings")}/auto`, { data }); } catch { return bad("Could not save. Try again.", 502); }
   revalidatePath("/");
+  await bumpMeta();
   return NextResponse.json({ ok: true });
 }

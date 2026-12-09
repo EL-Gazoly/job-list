@@ -21,6 +21,7 @@ if (cmd === "pull") {
   } else {                                                           // site edit is newer: apply it locally
     const next = { ...local, enabled: row.enabled === "true", dailyCap: clamp(row.dailyCap, 1, 100, local.dailyCap), hoursLocal: [clamp(row.hourStart, 0, 23, 9), clamp(row.hourEnd, 1, 24, 21)] };
     if (JSON.stringify(next) !== JSON.stringify(local)) { fs.writeFileSync(CFG, JSON.stringify(next, null, 2)); await aw("PATCH", S, { data: { state: "settings changed from the site, in effect now" } });
+    try { await aw("PATCH", `/tablesdb/${DB}/tables/settings/rows/meta`, { data: { rev: Date.now().toString(36) } }); } catch { /* token is an optimisation */ }
     console.log("settings: applied site changes", JSON.stringify({ enabled: next.enabled, cap: next.dailyCap, hours: next.hoursLocal })); }
     else console.log("settings: in sync");
   }

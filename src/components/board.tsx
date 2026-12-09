@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BarChart3, Briefcase, Building2, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink } from "lucide-react";
+import { BarChart3, Briefcase, Building2, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,6 +74,9 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
   const ver = useRef("");
   const known = useRef(new Set(initialItems.map((a) => String(a.id))));
 
+  // Polling cadence: the free plan charges per document read, and each data refresh reads
+  // ~158 rows. 60s idle is plenty for a job board; after an action, refresh fast for a minute.
+  const fastUntil = useRef(0);
   useEffect(() => {
     let alive = true; let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
@@ -92,10 +95,13 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
           ver.current = j.v; setOk(true); setUpdated(Date.now());
         } catch { if (alive) setOk(false); }
       }
-      if (alive) timer = setTimeout(tick, 5000);
+      const fast = Date.now() < fastUntil.current;
+      if (alive) timer = setTimeout(tick, fast ? 4000 : 60000);
     };
-    timer = setTimeout(tick, 5000);
-    return () => { alive = false; clearTimeout(timer); };
+    const onVis = () => { if (document.visibilityState === "visible") { ver.current = ""; tick(); } };
+    document.addEventListener("visibilitychange", onVis);
+    timer = setTimeout(tick, 3000);
+    return () => { alive = false; clearTimeout(timer); document.removeEventListener("visibilitychange", onVis); };
   }, []);
 
   const [filter, setFilter] = useState("all");
@@ -119,6 +125,7 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
   const dueCount = items.filter(needsFollow).length;
   const companies = new Set(items.map((a) => a.company)).size;
   const egypt = items.filter((a) => a.region === "egypt").length;
+  const rejected = items.filter((a) => a.status === "rejected").length;
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#07070b] text-white">
@@ -135,11 +142,12 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
           <p className="mt-3 max-w-xl text-white/55">Every role I’ve applied to, updated automatically by my agent.</p>
         </motion.header>
 
-        <section className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <section className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <Stat i={0} icon={Briefcase} value={items.length} label="Applications" />
           <Stat i={1} icon={Building2} value={companies} label="Companies" />
           <Stat i={2} icon={MapPin} value={egypt} label="In Egypt" />
           <Stat i={3} icon={Globe2} value={items.length - egypt} label="Abroad" />
+          <Stat i={4} icon={XCircle} value={rejected} label="Rejected" />
         </section>
 
         {auto ? <AutoPanel key={`${auto.settings?.enabled}-${auto.settings?.dailyCap}-${auto.settings?.hourStart}-${auto.settings?.hourEnd}`} settings={auto.settings} runs={auto.runs} /> : null}
