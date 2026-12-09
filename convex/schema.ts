@@ -17,5 +17,9 @@ export default defineSchema({
   packs: table({ company: s, role: s, link: s, route: s, visa: s, website: s, reason: s, apply_via: s, status: s, created: s, updated: s, cover_letter: s, answers: s, cv_md: s, cv_pdf: s }, (t) => t.index("by_status", ["status", "extCreated"])),
   skipped: table({ company: s, title: s, location: s, route: s, url: s, reason: s, source: s, status: s, created: s, note: s }, (t) => t.index("by_status", ["status", "extCreated"])),
   runs: table({ started: s, mode: s, status: s, reason: s, sent_today: s, cap: s, summary: s }),
+  // file-picker-web shares this deployment (see convex/picker.ts)
+  dirs: defineTable({ extId: v.string(), extCreated: v.string(), path: s, project: s, children: s, updated: s }).index("by_ext", ["extId"]),
+  tasks: defineTable({ extId: v.string(), extCreated: v.string(), project: s, files: s, task: s, figma: s, status: s, result: s, created: s, updated: s })
+    .index("by_ext", ["extId"]).index("by_created", ["extCreated"]).index("by_status", ["status", "extCreated"]),
   settings: table({ rev: s, enabled: s, dailyCap: s, hourStart: s, hourEnd: s, state: s, last_check: s, sent_today: s, updated: s }),
 });

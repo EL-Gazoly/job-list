@@ -18,4 +18,15 @@ for (const [path, fn] of [["/upsert", api.data.upsert], ["/patch", api.data.patc
     try { return json(await ctx.runMutation(fn as any, { ...(await req.json()), key: keyOf(req) })); } catch (e) { return json({ error: String((e as Error).message) }, 400); }
   }) });
 }
+// file-picker-web endpoints (prefix /picker)
+for (const [path, fn] of [["/picker/listTasks", api.picker.listTasks], ["/picker/listDirs", api.picker.listDirs], ["/picker/get", api.picker.get]] as const) {
+  http.route({ path, method: "POST", handler: httpAction(async (ctx, req) => {
+    try { return json(await ctx.runQuery(fn as any, { ...(await req.json()), key: keyOf(req) })); } catch (e) { return json({ error: String((e as Error).message) }, 400); }
+  }) });
+}
+for (const [path, fn] of [["/picker/upsert", api.picker.upsert], ["/picker/patch", api.picker.patch], ["/picker/upsertMany", api.picker.upsertMany]] as const) {
+  http.route({ path, method: "POST", handler: httpAction(async (ctx, req) => {
+    try { return json(await ctx.runMutation(fn as any, { ...(await req.json()), key: keyOf(req) })); } catch (e) { return json({ error: String((e as Error).message) }, 400); }
+  }) });
+}
 export default http;

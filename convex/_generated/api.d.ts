@@ -10,6 +10,7 @@
 
 import type * as data from "../data.js";
 import type * as http from "../http.js";
+import type * as picker from "../picker.js";
 
 import type {
   ApiFromModules,
@@ -20,6 +21,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   data: typeof data;
   http: typeof http;
+  picker: typeof picker;
 }>;
 
 /**
