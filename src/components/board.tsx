@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BarChart3, Briefcase, Building2, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink, XCircle } from "lucide-react";
+import { Activity, BarChart3, ClipboardCheck, Briefcase, Building2, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -126,6 +126,8 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
   const companies = new Set(items.map((a) => a.company)).size;
   const egypt = items.filter((a) => a.region === "egypt").length;
   const rejected = items.filter((a) => a.status === "rejected").length;
+  const active = items.length - rejected;
+  const assessments = items.filter((a) => a.status === "assessment" || a.signal === "assessment").length;
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-[#07070b] text-white">
@@ -142,12 +144,14 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
           <p className="mt-3 max-w-xl text-white/55">Every role I’ve applied to, updated automatically by my agent.</p>
         </motion.header>
 
-        <section className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <section className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           <Stat i={0} icon={Briefcase} value={items.length} label="Applications" />
           <Stat i={1} icon={Building2} value={companies} label="Companies" />
           <Stat i={2} icon={MapPin} value={egypt} label="In Egypt" />
           <Stat i={3} icon={Globe2} value={items.length - egypt} label="Abroad" />
           <Stat i={4} icon={XCircle} value={rejected} label="Rejected" />
+          <Stat i={5} icon={Activity} value={active} label="Active" />
+          <Stat i={6} icon={ClipboardCheck} value={assessments} label="Assessments" />
         </section>
 
         {auto ? <AutoPanel key={`${auto.settings?.enabled}-${auto.settings?.dailyCap}-${auto.settings?.hourStart}-${auto.settings?.hourEnd}`} settings={auto.settings} runs={auto.runs} /> : null}
