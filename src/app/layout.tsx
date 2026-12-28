@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { RegisterSW } from "@/components/register-sw";
+import { ReloadButton } from "@/components/reload-button";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -19,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#07070b", colorScheme: "dark", 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable}`}>
-      <body className="antialiased">{children}<RegisterSW /></body>
+      <body className="antialiased">{children}<ReloadButton /><RegisterSW /></body>
     </html>
   );
 }
