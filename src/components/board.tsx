@@ -15,7 +15,7 @@ import { HumanTab } from "@/components/human-tab";
 import { Pipeline } from "@/components/pipeline";
 import { SkippedTab } from "@/components/skipped-tab";
 import { daysSince, FOLLOW_UP_DAYS } from "@/lib/followup";
-import { STATUSES, statusLabel, statusStyle } from "@/lib/status";
+import { DELETED, STATUSES, statusLabel, statusStyle } from "@/lib/status";
 import type { AutoRun, AutoSettings } from "@/lib/db";
 
 export type Application = {
@@ -131,10 +131,12 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-[#07070b] text-white">
+      {/* keeps scrolled content from showing through the iPhone status bar / notch */}
+      <div aria-hidden className="fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-[#07070b]" />
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[120px]" />
       <div aria-hidden className="pointer-events-none absolute top-1/3 -right-40 h-[360px] w-[360px] rounded-full bg-fuchsia-600/10 blur-[110px]" />
 
-      <div className="relative mx-auto max-w-6xl px-5 pb-24 pt-16 sm:px-8">
+      <div className="relative mx-auto max-w-6xl pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[calc(4rem+env(safe-area-inset-top))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]">
         <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
           <p className="mb-3 text-sm font-medium text-indigo-300">Adham El-Gazoly</p>
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -250,7 +252,10 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
         )}
         </>)}
       </div>
-    <JobDialog job={items.find((x) => String(x.id) === openId) ?? null} onClose={() => setOpenId(null)} onPatch={(id, patch) => setItems((cur) => cur.map((x) => (String(x.id) === id ? { ...x, ...patch } : x)))} />
+    <JobDialog job={items.find((x) => String(x.id) === openId) ?? null} onClose={() => setOpenId(null)} onPatch={(id, patch) => {
+      if (patch.status === DELETED) { setOpenId(null); setItems((cur) => cur.filter((x) => String(x.id) !== id)); return; }
+      setItems((cur) => cur.map((x) => (String(x.id) === id ? { ...x, ...patch } : x)));
+    }} />
     </main>
   );
 }

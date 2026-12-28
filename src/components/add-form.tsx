@@ -36,7 +36,7 @@ export function AddForm() {
     <>
       <Button onClick={() => setOpen(true)} className="h-10 rounded-xl"><Plus className="size-4" /> Add application</Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto border-white/10 bg-[#101018] text-white sm:max-w-lg">
+        <DialogContent className="border-white/10 bg-[#101018] text-white sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Add an application</DialogTitle>
             <DialogDescription className="text-white/55">Saved to the database and shown on the board.</DialogDescription>

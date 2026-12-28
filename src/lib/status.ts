@@ -7,6 +7,8 @@ export const STATUSES = [
   { value: "offer", label: "Offer", style: "border-amber-400/40 text-amber-300", pick: "bg-amber-400/15 border-amber-400/60 text-amber-200" },
   { value: "rejected", label: "Rejected", style: "border-rose-400/40 text-rose-300", pick: "bg-rose-400/15 border-rose-400/60 text-rose-200" },
 ] as const;
-export const STATUS_VALUES: string[] = [...STATUSES.map((s) => s.value), "human-only"];
+/** Soft delete: the row stays so the Mac sync cannot re-create it, and the board hides it. */
+export const DELETED = "deleted";
+export const STATUS_VALUES: string[] = [...STATUSES.map((s) => s.value), "human-only", DELETED];
 export const statusStyle = (v: string) => STATUSES.find((s) => s.value === v)?.style ?? "border-white/20 text-white/70";
 export const statusLabel = (v: string) => STATUSES.find((s) => s.value === v)?.label ?? v;

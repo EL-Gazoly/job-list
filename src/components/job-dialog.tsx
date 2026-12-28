@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, ClipboardCopy, ExternalLink, Globe2, Loader2, Mail, MapPin, Plane } from "lucide-react";
+import { CalendarClock, ClipboardCopy, ExternalLink, Globe2, Loader2, Mail, MapPin, Plane, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { STATUSES, statusLabel, statusStyle } from "@/lib/status";
+import { DELETED, STATUSES, statusLabel, statusStyle } from "@/lib/status";
 import { daysSince, FOLLOW_UP_DAYS } from "@/lib/followup";
 import type { Application } from "@/components/board";
 
@@ -30,6 +30,7 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [date, setDate] = useState("");
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   async function call(body: Record<string, unknown>, key: string, patch: Partial<Application>, ok: string) {
     if (!job) return;
@@ -49,8 +50,8 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
   const route = job ? (job.route && ROUTE[job.route] ? job.route : job.region === "egypt" ? "egypt" : "other") : "other";
 
   return (
-    <Dialog open={job !== null} onOpenChange={(o) => { if (!o) { onClose(); setMsg(""); } }}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto border-white/10 bg-[#101018] text-white sm:max-w-2xl">
+    <Dialog open={job !== null} onOpenChange={(o) => { if (!o) { onClose(); setMsg(""); setConfirmId(null); } }}>
+      <DialogContent className="border-white/10 bg-[#101018] text-white sm:max-w-2xl">
         {job && draft && (
           <>
             <DialogHeader>
@@ -118,6 +119,21 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
               </div>
               <Input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Access code (needed to change anything)" aria-label="Access code" className="h-10 max-w-xs border-white/10 bg-black/30" />
               {msg && <p role="status" className="text-xs text-white/60">{msg}</p>}
+              <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+                {confirmId === String(job.id) ? (
+                  <>
+                    <span className="text-sm text-rose-200">Delete this job from the board?</span>
+                    <Button size="sm" variant="destructive" disabled={!code || !!busy} onClick={() => call({ status: DELETED }, DELETED, { status: DELETED }, "")}>
+                      {busy === DELETED ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Yes, delete
+                    </Button>
+                    <Button size="sm" variant="ghost" className="text-white/60" disabled={!!busy} onClick={() => setConfirmId(null)}>Cancel</Button>
+                  </>
+                ) : (
+                  <Button size="sm" variant="ghost" className="-ml-2 text-rose-300" disabled={!code || !!busy} onClick={() => setConfirmId(String(job.id))}>
+                    <Trash2 className="size-3.5" /> Delete job
+                  </Button>
+                )}
+              </div>
             </section>
           </>
         )}

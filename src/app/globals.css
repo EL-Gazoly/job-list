@@ -126,5 +126,9 @@
   }
   html {
     @apply font-sans;
+    background-color: #07070b; /* overscroll and notch areas match the board */
+  }
+  body {
+    background-color: #07070b;
   }
 }

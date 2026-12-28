@@ -1,6 +1,7 @@
 import fallback from "@/data/applications.json";
 import type { Application } from "@/components/board";
 import { configured, get, list, upsert, type Row } from "@/lib/convex";
+import { DELETED } from "@/lib/status";
 
 /** Applications from Convex when configured, else the bundled JSON snapshot. */
 export async function getApplications(_freshSeconds = 15): Promise<Application[]> {
@@ -8,7 +9,7 @@ export async function getApplications(_freshSeconds = 15): Promise<Application[]
   if (!configured()) return fallback as Application[];
   try {
     const rows = await list("applications", { limit: 1000 });
-    return rows.map((d) => ({ id: d.rowId, company: d.company, role: d.role, region: d.region || "abroad", status: d.status || "applied", date: d.applied_on || d.rowCreated.slice(0, 10), link: d.link, ask: d.ask, notes: d.notes, description: d.description, website: d.website, route: d.route, visa: d.visa, signal: d.signal, signalNote: d.signal_note })) as Application[];
+    return rows.filter((d) => d.status !== DELETED).map((d) => ({ id: d.rowId, company: d.company, role: d.role, region: d.region || "abroad", status: d.status || "applied", date: d.applied_on || d.rowCreated.slice(0, 10), link: d.link, ask: d.ask, notes: d.notes, description: d.description, website: d.website, route: d.route, visa: d.visa, signal: d.signal, signalNote: d.signal_note })) as Application[];
   } catch (e) {
     console.error("convex read failed, using snapshot", e);
     return fallback as Application[];
