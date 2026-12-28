@@ -118,6 +118,7 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
     <main className="relative min-h-screen overflow-x-hidden bg-[#07070b] text-white">
       {/* keeps scrolled content from showing through the iPhone status bar / notch */}
       <div aria-hidden className="fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-[#07070b]" />
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(80%_80%_at_50%_100%,rgb(255_157_92/0.14),transparent)]" />
       <Hero
         items={items} followUps={dueCount} action={<AddForm />}
         stats={[
@@ -143,7 +144,7 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" />
             <Input
               value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company or role…"
-              aria-label="Search applications" className="h-11 rounded-xl border-white/10 bg-white/[0.04] pl-8 placeholder:text-white/35"
+              aria-label="Search applications" className="h-10 rounded-xl border-white/10 bg-white/[0.04] pl-8 placeholder:text-white/35"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -160,7 +161,7 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
           <Toggle pressed={visaOnly} onPressedChange={setVisaOnly} variant="outline" aria-label="Only jobs with visa or relocation support" className="px-4 data-[pressed]:border-fuchsia-400/60 data-[pressed]:bg-fuchsia-400/15 data-[pressed]:text-fuchsia-200">
             <Plane className="size-4" /> Visa / relocation
           </Toggle>
-          <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-9 rounded-lg border border-white/10 bg-white/[0.04] px-4 text-sm">
+          <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-10 glass rounded-lg px-4 text-sm">
             <option value="all">Any status</option>
             {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
@@ -181,14 +182,14 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
                 exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, delay: Math.min(i, 12) * 0.03 }}
                 whileHover={{ y: -3 }}
               >
-                <Card role="button" tabIndex={0} aria-label={`${a.company}, ${a.role}. Open details`} onClick={() => setOpenId(String(a.id))} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpenId(String(a.id)); } }} className="h-full min-w-0 cursor-pointer break-words gap-4 rounded-2xl border-white/10 bg-white/[0.035] p-6 backdrop-blur transition-colors hover:border-white/25 hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400">
+                <Card role="button" tabIndex={0} aria-label={`${a.company}, ${a.role}. Open details`} onClick={() => setOpenId(String(a.id))} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpenId(String(a.id)); } }} className="h-full min-w-0 cursor-pointer break-words gap-4 rounded-2xl glass p-6 backdrop-blur transition-colors hover:border-white/25 hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ambient">
                   <div className="flex items-start justify-between gap-4">
-                    <h2 className="min-w-0 text-xl font-semibold leading-tight [overflow-wrap:anywhere]">{a.company}{fresh.includes(String(a.id)) && <Badge className="ml-2 align-middle bg-indigo-500 text-white">New</Badge>}</h2>
+                    <h2 className="min-w-0 text-xl font-semibold leading-tight [overflow-wrap:anywhere]">{a.company}{fresh.includes(String(a.id)) && <Badge className="ml-2 align-middle bg-ambient text-black">New</Badge>}</h2>
                     <Badge variant="outline" className={`shrink-0 ${statusStyle(a.status)}`}>{statusLabel(a.status)}</Badge>
                   </div>
                   <p className="text-sm leading-snug text-white/65 [overflow-wrap:anywhere]">{a.role}</p>
                   {(a.signal || needsFollow(a)) ? (
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {a.signal ? <Badge variant="outline" className="h-auto max-w-full gap-1 whitespace-normal border-orange-400/40 text-left text-orange-300 [overflow-wrap:anywhere]"><Mail className="size-3" /> {a.signal === "assessment" ? "Assessment received" : "Interview invite"}{a.signalNote ? ` · ${a.signalNote}` : ""}</Badge> : null}
                       {needsFollow(a) ? <Badge variant="outline" className="gap-1 border-amber-400/40 text-amber-300"><CalendarClock className="size-3" /> Follow up · {daysSince(a.date)}d</Badge> : null}
                     </div>
@@ -200,12 +201,12 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
                     </a>
                   ) : null}
                   <div className="mt-auto flex items-center justify-between pt-2 text-xs text-white/45">
-                    <span className="inline-flex items-center gap-1.5">
-                      {a.region === "egypt" ? <MapPin className="size-3.5" /> : <Globe2 className="size-3.5" />}
+                    <span className="inline-flex items-center gap-2">
+                      {a.region === "egypt" ? <MapPin className="size-4" /> : <Globe2 className="size-4" />}
                       {ROUTE_LABEL[routeOf(a)]}{a.ask ? ` · ${a.ask}` : ""}
                     </span>
                     {a.link ? (
-                      <a href={a.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-indigo-300 hover:text-indigo-200" aria-label={`Open ${a.company} posting`}>
+                      <a href={a.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-ambient hover:text-ambient/80" aria-label={`Open ${a.company} posting`}>
                         Posting <ExternalLink className="size-3" />
                       </a>
                     ) : a.date ? <span>{a.date}</span> : null}

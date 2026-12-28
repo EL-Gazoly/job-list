@@ -80,13 +80,13 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
             )}
 
             <div className="flex flex-wrap gap-4 text-sm">
-              {job.website ? <a href={job.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-indigo-300 hover:text-indigo-200"><Globe2 className="size-4" /> {job.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a> : <span className="text-white/35">No company website saved</span>}
-              {job.link ? <a href={job.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-indigo-300 hover:text-indigo-200"><ExternalLink className="size-4" /> Job posting</a> : null}
+              {job.website ? <a href={job.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ambient hover:text-ambient/80"><Globe2 className="size-4" /> {job.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a> : <span className="text-white/35">No company website saved</span>}
+              {job.link ? <a href={job.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ambient hover:text-ambient/80"><ExternalLink className="size-4" /> Job posting</a> : null}
             </div>
 
             <section aria-label="Job description">
               <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-white/45">Job description</h3>
-              <div className="max-h-[32dvh] overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-4 text-sm leading-relaxed text-white/80">{job.description || "No job description saved for this job."}</div>
+              <div className="max-h-[32dvh] overflow-auto whitespace-pre-wrap glass rounded-xl p-4 text-sm leading-relaxed text-white/80">{job.description || "No job description saved for this job."}</div>
             </section>
             {job.notes ? <p className="text-xs text-white/50"><span className="text-white/35">Notes: </span>{job.notes}</p> : null}
 
@@ -95,26 +95,26 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
                 <h3 className={`flex items-center gap-2 text-xs font-medium uppercase tracking-wider ${due ? "text-amber-300" : "text-white/45"}`}><CalendarClock className="size-4" /> {due ? `No reply in ${days} days: time to follow up` : "Follow-up draft"}</h3>
                 <pre className="max-h-40 overflow-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-white/75">{`Subject: ${draft.subject}\n\n${draft.body}`}</pre>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(`Subject: ${draft.subject}\n\n${draft.body}`); setMsg("Draft copied"); } catch { window.prompt("Copy the draft:", draft.body); } }}><ClipboardCopy className="size-3.5" /> Copy draft</Button>
-                  <Button size="sm" variant="outline" onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`; }}><Mail className="size-3.5" /> Open in mail app</Button>
+                  <Button size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(`Subject: ${draft.subject}\n\n${draft.body}`); setMsg("Draft copied"); } catch { window.prompt("Copy the draft:", draft.body); } }}><ClipboardCopy className="size-4" /> Copy draft</Button>
+                  <Button size="sm" variant="outline" onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`; }}><Mail className="size-4" /> Open in mail app</Button>
                 </div>
                 <p className="text-xs text-white/40">Nothing is sent from here. You add the recipient and send it yourself.</p>
               </section>
             )}
 
-            <section aria-label="Edit job" className="grid gap-4 rounded-xl border border-white/10 bg-black/20 p-4">
+            <section aria-label="Edit job" className="grid gap-4 glass rounded-xl p-4">
               <h3 className="text-xs font-medium uppercase tracking-wider text-white/45">Tag this job</h3>
               <div className="flex flex-wrap gap-2">
                 {STATUSES.map((s) => (
                   <Button key={s.value} type="button" size="sm" variant="outline" disabled={!!busy || !code}
                     className={job.status === s.value ? s.pick : "border-white/15 text-white/70"} onClick={() => call({ status: s.value }, s.value, { status: s.value, ...(job.signal ? { signal: "", signalNote: "" } : {}) }, `Marked: ${s.label}`)} aria-pressed={job.status === s.value}>
-                    {busy === s.value ? <Loader2 className="size-3.5 animate-spin" /> : null} {s.label}
+                    {busy === s.value ? <Loader2 className="size-4 animate-spin" /> : null} {s.label}
                   </Button>
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label htmlFor="applied-date" className="text-sm text-white/60">Applied on</label>
-                <Input id="applied-date" type="date" value={date || job.date || ""} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} className="h-9 w-44 border-white/10 bg-black/30" />
+                <Input id="applied-date" type="date" value={date || job.date || ""} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} className="h-10 w-44 border-white/10 bg-black/30" />
                 <Button size="sm" variant="outline" disabled={!code || !!busy || !(date && date !== job.date)} onClick={() => call({ date }, "date", { date }, "Date saved")}>Save date</Button>
               </div>
               <Input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Access code (needed to change anything)" aria-label="Access code" className="h-10 max-w-xs border-white/10 bg-black/30" />
@@ -124,13 +124,13 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
                   <>
                     <span className="text-sm text-rose-200">Delete this job from the board?</span>
                     <Button size="sm" variant="destructive" disabled={!code || !!busy} onClick={() => call({ status: DELETED }, DELETED, { status: DELETED }, "")}>
-                      {busy === DELETED ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Yes, delete
+                      {busy === DELETED ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />} Yes, delete
                     </Button>
                     <Button size="sm" variant="ghost" className="text-white/60" disabled={!!busy} onClick={() => setConfirmId(null)}>Cancel</Button>
                   </>
                 ) : (
                   <Button size="sm" variant="ghost" className="-ml-2 text-rose-300" disabled={!code || !!busy} onClick={() => setConfirmId(String(job.id))}>
-                    <Trash2 className="size-3.5" /> Delete job
+                    <Trash2 className="size-4" /> Delete job
                   </Button>
                 )}
               </div>

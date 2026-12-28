@@ -49,10 +49,10 @@ export function AutoPanel({ settings, runs }: { settings: AutoSettings | null; r
 
   return (
     <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.45 }} aria-label="Auto-apply status" className="mt-6">
-      <Card className="gap-4 rounded-2xl border-white/10 bg-white/[0.035] p-6 backdrop-blur">
+      <Card className="gap-4 rounded-2xl glass p-6 backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="grid size-10 place-items-center rounded-xl bg-white/5"><Bot className="size-5 text-indigo-300" /></div>
+            <div className="grid size-10 place-items-center rounded-xl bg-white/5"><Bot className="size-5 text-ambient" /></div>
             <div>
               <h2 className="font-semibold">Auto-apply</h2>
               <p className="text-xs text-white/50">Agent applies for you while you sleep</p>
@@ -64,17 +64,17 @@ export function AutoPanel({ settings, runs }: { settings: AutoSettings | null; r
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-baseline justify-between text-sm">
-            <span className="text-white/70">Today</span>
-            <span className="tabular-nums"><b className="text-xl">{settings.sentToday}</b><span className="text-white/50"> / {settings.dailyCap} applications</span></span>
-          </div>
+          <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-hero font-semibold tabular-nums">{settings.sentToday}</span>
+            <span className="text-xl">of {settings.dailyCap} sent today</span>
+          </p>
           <div className="h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={settings.sentToday} aria-valuemin={0} aria-valuemax={settings.dailyCap} aria-label="Applications sent today">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: 0.5 }} />
+            <motion.div className="h-full rounded-full bg-gradient-to-r from-[#7c6cf0] to-ambient" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: 0.5 }} />
           </div>
         </div>
 
         <dl className="grid gap-2 text-xs sm:grid-cols-3">
-          <div className="rounded-xl bg-white/[0.04] p-4"><dt className="flex items-center gap-1.5 text-white/45"><Clock className="size-3" /> Last check</dt><dd className="mt-0.5 text-sm">{ago(settings.lastCheck)}</dd></div>
+          <div className="rounded-xl bg-white/[0.04] p-4"><dt className="flex items-center gap-2 text-white/45"><Clock className="size-3" /> Last check</dt><dd className="mt-0.5 text-sm">{ago(settings.lastCheck)}</dd></div>
           <div className="rounded-xl bg-white/[0.04] p-4 sm:col-span-2"><dt className="text-white/45">Status</dt><dd className="mt-0.5 text-sm">{settings.state || "waiting"}</dd></div>
           <div className="rounded-xl bg-white/[0.04] p-4 sm:col-span-3"><dt className="text-white/45">Runs every hour, 2 to 4 applications per run, between</dt><dd className="mt-0.5 text-sm">{settings.hourStart === 0 && settings.hourEnd === 24 ? "all day, 24 hours (Cairo time)" : `${settings.hourStart}:00 and ${settings.hourEnd}:00 Cairo time`}</dd></div>
         </dl>
@@ -82,9 +82,9 @@ export function AutoPanel({ settings, runs }: { settings: AutoSettings | null; r
         {runs.length > 0 && (
           <div>
             <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-white/45">Recent runs</h3>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {runs.map((r) => (
-                <li key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03]">
+                <li key={r.id} className="glass rounded-xl">
                   <button className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm" aria-expanded={openRun === r.id} onClick={() => setOpenRun(openRun === r.id ? null : r.id)}>
                     <span className="text-white/50">{ago(r.started)}</span>
                     {r.mode === "dry" && <Badge variant="outline" className="border-violet-400/40 text-violet-300">dry run</Badge>}
@@ -102,7 +102,7 @@ export function AutoPanel({ settings, runs }: { settings: AutoSettings | null; r
         <div>
           <Button variant="ghost" size="sm" className="-ml-2 text-white/60" onClick={() => setOpen(!open)} aria-expanded={open}><Settings2 className="size-4" /> Options</Button>
           {open && (
-            <div className="mt-2 grid gap-4 rounded-xl border border-white/10 bg-black/20 p-4">
+            <div className="mt-2 grid gap-4 glass rounded-xl p-4">
               <div className="flex flex-wrap items-center gap-4">
                 <Button variant={enabled ? "outline" : "default"} onClick={() => { const v = !enabled; setEnabled(v); save({ enabled: v }); }} disabled={busy || !code}>
                   {enabled ? <><Pause className="size-4" /> Pause auto-apply</> : <><Play className="size-4" /> Resume auto-apply</>}
@@ -114,9 +114,9 @@ export function AutoPanel({ settings, runs }: { settings: AutoSettings | null; r
                 <span className="w-6 text-center tabular-nums">{cap}</span>
                 <Button size="icon" variant="outline" aria-label="Raise cap" onClick={() => setCap(Math.min(100, cap + 1))}><Plus className="size-4" /></Button>
                 <span className="ml-4 text-white/60">Hours</span>
-                <select aria-label="Start hour" value={h0} onChange={(e) => setH0(+e.target.value)} className="rounded-lg border border-white/10 bg-black/40 px-2 py-1.5">{Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{i}:00</option>)}</select>
+                <select aria-label="Start hour" value={h0} onChange={(e) => setH0(+e.target.value)} className="rounded-lg border border-white/10 bg-black/40 px-2 py-2">{Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{i}:00</option>)}</select>
                 <span className="text-white/40">to</span>
-                <select aria-label="End hour" value={h1} onChange={(e) => setH1(+e.target.value)} className="rounded-lg border border-white/10 bg-black/40 px-2 py-1.5">{Array.from({ length: 24 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}:00</option>)}</select>
+                <select aria-label="End hour" value={h1} onChange={(e) => setH1(+e.target.value)} className="rounded-lg border border-white/10 bg-black/40 px-2 py-2">{Array.from({ length: 24 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}:00</option>)}</select>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Access code" aria-label="Access code" className="h-10 max-w-48 border-white/10 bg-black/30" />
