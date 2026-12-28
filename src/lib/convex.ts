@@ -4,7 +4,7 @@ import { makeFunctionReference } from "convex/server";
 
 // Server-only Convex access. Every function demands CONVEX_SERVER_KEY (also set as SERVER_KEY
 // in the Convex deployment), so the browser can never read or write the tables directly.
-export type Table = "applications" | "jobs" | "packs" | "skipped" | "runs" | "settings";
+export type Table = "applications" | "jobs" | "packs" | "skipped" | "runs" | "settings" | "outreach_emails";
 export type Row = Record<string, string> & { rowId: string; rowCreated: string };
 
 export const configured = () => Boolean(process.env.CONVEX_URL && process.env.CONVEX_SERVER_KEY);
@@ -17,7 +17,7 @@ const q = (name: string) => makeFunctionReference<"query", Args, unknown>(name);
 const m = (name: string) => makeFunctionReference<"mutation", Args, unknown>(name);
 const fail = (e: unknown) => Object.assign(new Error(String((e as Error).message)), { status: /NOT_FOUND/.test(String((e as Error).message)) ? 404 : 502 });
 
-export async function list(table: Table, opts: { status?: string[]; limit?: number; omit?: string[] } = {}): Promise<Row[]> {
+export async function list(table: Table, opts: { status?: string[]; limit?: number; omit?: string[]; company?: string } = {}): Promise<Row[]> {
   try { return (await client().query(q("data:list"), { key: key(), table, ...opts })) as Row[]; } catch (e) { throw fail(e); }
 }
 export async function get(table: Table, id: string, omit?: string[]): Promise<Row | null> {

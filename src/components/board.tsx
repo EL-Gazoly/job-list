@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { BarChart3, Bot, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink } from "lucide-react";
+import { BarChart3, Bot, Send, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -49,6 +49,8 @@ function LiveDot({ at, ok }: { at: number; ok: boolean }) {
   );
 }
 
+const noSubscribe = () => () => {};
+
 export function Board({ items: initialItems }: { items: Application[] }) {
   const [items, setItems] = useState(initialItems);
   const [fresh, setFresh] = useState<string[]>([]);
@@ -66,7 +68,10 @@ export function Board({ items: initialItems }: { items: Application[] }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [followOnly, setFollowOnly] = useState(false);
   const [tab, setTab] = useState<"applications" | "pipeline" | "human" | "skipped">("applications");
-  const [openId, setOpenId] = useState<string | null>(null);
+  // /?job=<id> (used by the outreach page) opens that application until the person picks or closes one
+  const linked = useSyncExternalStore(noSubscribe, () => new URLSearchParams(window.location.search).get("job"), () => null);
+  const [picked, setOpenId] = useState<string | null | undefined>(undefined);
+  const openId = picked === undefined ? linked : picked;
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -103,6 +108,7 @@ export function Board({ items: initialItems }: { items: Application[] }) {
             <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm transition-colors ${tab === k ? "border-white bg-white text-black" : "border-white/10 bg-white/[0.04] text-white/70 hover:bg-white/10"}`}><Icon className="size-4" /> {label}</button>
           ))}
           <Link href="/auto" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/70 transition-colors hover:bg-white/10"><Bot className="size-4" /> Auto-apply</Link>
+          <Link href="/outreach" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/70 transition-colors hover:bg-white/10"><Send className="size-4" /> Outreach</Link>
         </nav>
         {tab === "pipeline" && <Pipeline items={items} />}
         {tab === "human" && <HumanTab />}
@@ -174,11 +180,16 @@ export function Board({ items: initialItems }: { items: Application[] }) {
                       {a.region === "egypt" ? <MapPin className="size-4" /> : <Globe2 className="size-4" />}
                       {ROUTE_LABEL[routeOf(a)]}{a.ask ? ` · ${a.ask}` : ""}
                     </span>
+                    <span className="inline-flex shrink-0 items-center gap-4">
+                    <Link href={`/outreach?application=${a.id}`} prefetch={false} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-white/70 hover:text-white" aria-label={`Emails about ${a.company}, ${a.role}`}>
+                      <Mail className="size-3" /> Emails
+                    </Link>
                     {a.link ? (
                       <a href={a.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-ambient hover:text-ambient/80" aria-label={`Open ${a.company} posting`}>
                         Posting <ExternalLink className="size-3" />
                       </a>
                     ) : a.date ? <span>{a.date}</span> : null}
+                    </span>
                   </div>
                 </Card>
               </motion.li>
@@ -193,7 +204,7 @@ export function Board({ items: initialItems }: { items: Application[] }) {
         )}
         </>)}
       </div>
-    <JobDialog job={items.find((x) => String(x.id) === openId) ?? null} onClose={() => setOpenId(null)} onPatch={(id, patch) => {
+    <JobDialog job={items.find((x) => String(x.id) === openId) ?? null} onClose={() => { setOpenId(null); if (linked) window.history.replaceState(null, "", "/"); }} onPatch={(id, patch) => {
       if (patch.status === DELETED) { setOpenId(null); setItems((cur) => cur.filter((x) => String(x.id) !== id)); return; }
       setItems((cur) => cur.map((x) => (String(x.id) === id ? { ...x, ...patch } : x)));
     }} />

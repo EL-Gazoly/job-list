@@ -17,6 +17,8 @@ export default defineSchema({
   packs: table({ company: s, role: s, link: s, route: s, visa: s, website: s, reason: s, apply_via: s, status: s, created: s, updated: s, cover_letter: s, answers: s, cv_md: s, cv_pdf: s }, (t) => t.index("by_status", ["status", "extCreated"])),
   skipped: table({ company: s, title: s, location: s, route: s, url: s, reason: s, source: s, status: s, created: s, note: s }, (t) => t.index("by_status", ["status", "extCreated"])),
   runs: table({ started: s, mode: s, status: s, reason: s, sent_today: s, cap: s, summary: s }),
+  // emails sent to recruiters and companies. application_id is an applications extId (no foreign keys in Convex)
+  outreach_emails: table({ application_id: s, company: s, role_title: s, recipient_name: s, recipient_address: s, address_source_url: s, sent_at: s, subject: s, body: s, cv_file: s, channel: s, status: s, notes: s }, (t) => t.index("by_company", ["company", "sent_at"]).index("by_sent", ["sent_at", "extCreated"])),
   // file-picker-web shares this deployment (see convex/picker.ts)
   dirs: defineTable({ extId: v.string(), extCreated: v.string(), path: s, project: s, children: s, updated: s }).index("by_ext", ["extId"]),
   tasks: defineTable({ extId: v.string(), extCreated: v.string(), project: s, files: s, task: s, figma: s, status: s, result: s, created: s, updated: s })

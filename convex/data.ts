@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
-const TABLES = ["applications", "jobs", "packs", "skipped", "runs", "settings"] as const;
+const TABLES = ["applications", "jobs", "packs", "skipped", "runs", "settings", "outreach_emails"] as const;
 const tbl = v.union(...TABLES.map((t) => v.literal(t)));
 
 // Writes/reads are only meant for our own server (Next routes + Mac scripts), never the browser:
@@ -17,12 +17,17 @@ const out = (d: Record<string, unknown>) => {
 };
 
 export const list = query({
-  args: { key: v.string(), table: tbl, status: v.optional(v.array(v.string())), limit: v.optional(v.number()), omit: v.optional(v.array(v.string())) },
-  handler: async (ctx, { key, table, status, limit, omit }) => {
+  args: { key: v.string(), table: tbl, status: v.optional(v.array(v.string())), limit: v.optional(v.number()), omit: v.optional(v.array(v.string())), company: v.optional(v.string()) },
+  handler: async (ctx, { key, table, status, limit, omit, company }) => {
     guard(key);
     const n = Math.min(limit ?? 500, 1000);
     let rows: Record<string, unknown>[];
-    if (status && (table === "packs" || table === "skipped")) {
+    if (table === "outreach_emails") {
+      // newest first by the day it was sent, not the day the row was written
+      rows = company
+        ? await ctx.db.query(table).withIndex("by_company", (q) => q.eq("company", company)).order("desc").take(n)
+        : await ctx.db.query(table).withIndex("by_sent").order("desc").take(n);
+    } else if (status && (table === "packs" || table === "skipped")) {
       rows = [];
       for (const st of status) rows.push(...(await ctx.db.query(table).withIndex("by_status", (q: any) => q.eq("status", st)).order("desc").take(n)));
       rows.sort((a, b) => String(b.extCreated).localeCompare(String(a.extCreated)));

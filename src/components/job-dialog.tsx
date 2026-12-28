@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CalendarClock, ClipboardCopy, ExternalLink, Globe2, Loader2, Mail, MapPin, Plane, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -82,6 +83,7 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
             <div className="flex flex-wrap gap-4 text-sm">
               {job.website ? <a href={job.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ambient hover:text-ambient/80"><Globe2 className="size-4" /> {job.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a> : <span className="text-white/35">No company website saved</span>}
               {job.link ? <a href={job.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ambient hover:text-ambient/80"><ExternalLink className="size-4" /> Job posting</a> : null}
+              <Link href={`/outreach?application=${job.id}`} prefetch={false} className="inline-flex items-center gap-1.5 text-ambient hover:text-ambient/80"><Mail className="size-4" /> Emails about this job</Link>
             </div>
 
             <section aria-label="Job description">
