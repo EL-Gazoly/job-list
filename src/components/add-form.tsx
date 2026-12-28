@@ -41,7 +41,7 @@ export function AddForm() {
             <DialogTitle>Add an application</DialogTitle>
             <DialogDescription className="text-white/55">Saved to the database and shown on the board.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={submit} className="grid gap-3.5">
+          <form onSubmit={submit} className="grid gap-4">
             <div className="grid gap-1.5"><Label htmlFor="company">Company *</Label>
               <Input id="company" required maxLength={255} value={f.company} onChange={set("company")} className="h-11 border-white/10 bg-black/30" /></div>
             <div className="grid gap-1.5"><Label htmlFor="role">Role *</Label>
@@ -51,7 +51,7 @@ export function AddForm() {
             <div className="grid gap-1.5"><Label htmlFor="description">Job description</Label>
               <Textarea id="description" maxLength={10000} rows={6} value={f.description} onChange={set("description")} className="border-white/10 bg-black/30" /></div>
             <div className="grid gap-1.5"><Label htmlFor="where">Where is the job?</Label>
-              <select id="where" value={f.where} onChange={(e) => setF({ ...f, where: e.target.value })} className="h-11 rounded-lg border border-white/10 bg-black/30 px-3">
+              <select id="where" value={f.where} onChange={(e) => setF({ ...f, where: e.target.value })} className="h-11 rounded-lg border border-white/10 bg-black/30 px-4">
                 <option value="egypt">Egypt</option><option value="europe">Europe</option><option value="canada">Canada</option><option value="australia">Australia</option><option value="other">Elsewhere / remote abroad</option>
               </select></div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.visa} onChange={(e) => setF({ ...f, visa: e.target.checked })} className="size-4 accent-fuchsia-400" /> Offers visa or relocation support</label>

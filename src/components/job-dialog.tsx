@@ -56,7 +56,7 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
           <>
             <DialogHeader>
               <DialogTitle className="text-xl">{job.company}</DialogTitle>
-              <DialogDescription className="text-base text-white/70">{job.role}</DialogDescription>
+              <DialogDescription className="text-sm text-white/70">{job.role}</DialogDescription>
             </DialogHeader>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -93,7 +93,7 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
             {job.status === "applied" && (
               <section aria-label="Follow up" className={`grid gap-2 rounded-xl border p-4 ${due ? "border-amber-400/35 bg-amber-400/5" : "border-white/10 bg-black/20"}`}>
                 <h3 className={`flex items-center gap-2 text-xs font-medium uppercase tracking-wider ${due ? "text-amber-300" : "text-white/45"}`}><CalendarClock className="size-4" /> {due ? `No reply in ${days} days: time to follow up` : "Follow-up draft"}</h3>
-                <pre className="max-h-40 overflow-auto whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-white/75">{`Subject: ${draft.subject}\n\n${draft.body}`}</pre>
+                <pre className="max-h-40 overflow-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-white/75">{`Subject: ${draft.subject}\n\n${draft.body}`}</pre>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(`Subject: ${draft.subject}\n\n${draft.body}`); setMsg("Draft copied"); } catch { window.prompt("Copy the draft:", draft.body); } }}><ClipboardCopy className="size-3.5" /> Copy draft</Button>
                   <Button size="sm" variant="outline" onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`; }}><Mail className="size-3.5" /> Open in mail app</Button>
@@ -102,7 +102,7 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
               </section>
             )}
 
-            <section aria-label="Edit job" className="grid gap-3 rounded-xl border border-white/10 bg-black/20 p-4">
+            <section aria-label="Edit job" className="grid gap-4 rounded-xl border border-white/10 bg-black/20 p-4">
               <h3 className="text-xs font-medium uppercase tracking-wider text-white/45">Tag this job</h3>
               <div className="flex flex-wrap gap-2">
                 {STATUSES.map((s) => (
@@ -119,7 +119,7 @@ export function JobDialog({ job, onClose, onPatch }: { job: Application | null; 
               </div>
               <Input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Access code (needed to change anything)" aria-label="Access code" className="h-10 max-w-xs border-white/10 bg-black/30" />
               {msg && <p role="status" className="text-xs text-white/60">{msg}</p>}
-              <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+              <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
                 {confirmId === String(job.id) ? (
                   <>
                     <span className="text-sm text-rose-200">Delete this job from the board?</span>

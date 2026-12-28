@@ -44,15 +44,15 @@ export function SkippedTab() {
   return (
     <section aria-label="Skipped jobs" className="mt-6 grid gap-4">
       <p className="text-sm text-white/55">Jobs the agent looked at and decided not to apply to, with the reason. If you disagree, press <b>Apply anyway</b>: it goes to the front of the queue. It still will not touch AI-restricted pages or CAPTCHAs.</p>
-      <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, role or reason…" aria-label="Search skipped jobs" className="h-11 rounded-xl border-white/10 bg-white/[0.04] pl-9" /></div>
+      <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, role or reason…" aria-label="Search skipped jobs" className="h-11 rounded-xl border-white/10 bg-white/[0.04] pl-8" /></div>
       {note && <p role="status" className="text-sm text-emerald-300">{note}</p>}
-      {shown.length === 0 && <p className="py-14 text-center text-white/45">{jobs.length ? "Nothing matches." : "No skipped jobs recorded yet. They appear after the agent's next run."}</p>}
-      <ul className="grid gap-3 sm:grid-cols-2">
+      {shown.length === 0 && <p className="py-16 text-center text-white/45">{jobs.length ? "Nothing matches." : "No skipped jobs recorded yet. They appear after the agent's next run."}</p>}
+      <ul className="grid gap-4 sm:grid-cols-2">
         {shown.map((j) => (
-          <li key={j.id}><Card className="h-full gap-2.5 rounded-2xl border-white/10 bg-white/[0.035] p-5">
+          <li key={j.id}><Card className="h-full gap-2 rounded-2xl border-white/10 bg-white/[0.035] p-6">
             <div className="flex items-start justify-between gap-2"><h3 className="font-semibold leading-tight">{j.company}</h3>{j.status === "queued" ? <Badge variant="outline" className="border-sky-400/40 text-sky-300">Queued for agent</Badge> : null}</div>
             <p className="text-sm text-white/65">{j.title}</p>
-            <p className="rounded-lg bg-white/[0.04] p-2.5 text-xs text-white/70"><span className="text-white/40">Skipped because: </span>{j.reason}</p>
+            <p className="rounded-lg bg-white/[0.04] p-2 text-xs text-white/70"><span className="text-white/40">Skipped because: </span>{j.reason}</p>
             <p className="text-xs text-white/40">{[j.location, j.source].filter(Boolean).join(" · ")}</p>
             <div className="mt-auto flex flex-wrap gap-2 pt-1">
               {j.status === "skipped" && <Button size="sm" onClick={() => act(j, "approve")} disabled={!!busy}>{busy === j.id + "approve" ? <Loader2 className="size-3.5 animate-spin" /> : <Zap className="size-3.5" />} Apply anyway</Button>}

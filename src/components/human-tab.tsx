@@ -49,11 +49,11 @@ export function HumanTab() {
     <section aria-label="Human-only inbox" className="mt-6 grid gap-4">
       <p className="text-sm text-white/55">Jobs the agent prepared but will not send for you (they restrict AI, need a custom form, or ask for something only you can answer). Everything is ready: download the CV, copy the text, open the page and apply.</p>
       {note && <p role="status" className="text-sm text-emerald-300">{note}</p>}
-      {packs.length === 0 && <p className="py-14 text-center text-white/45">Nothing waiting. The agent will drop prepared jobs here.</p>}
+      {packs.length === 0 && <p className="py-16 text-center text-white/45">Nothing waiting. The agent will drop prepared jobs here.</p>}
       {packs.map((p) => (
-        <Card key={p.id} className="gap-3 rounded-2xl border-white/10 bg-white/[0.035] p-5">
-          <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-lg font-semibold">{p.company}</h3><p className="text-sm text-white/65">{p.role}</p></div>{p.visa ? <Badge variant="outline" className="border-fuchsia-400/40 text-fuchsia-300">{p.visa}</Badge> : null}</div>
-          {p.reason && <p className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-3 text-sm text-amber-100/90"><b className="text-amber-300">Why it&apos;s yours: </b>{p.reason}</p>}
+        <Card key={p.id} className="gap-4 rounded-2xl border-white/10 bg-white/[0.035] p-6">
+          <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-xl font-semibold">{p.company}</h3><p className="text-sm text-white/65">{p.role}</p></div>{p.visa ? <Badge variant="outline" className="border-fuchsia-400/40 text-fuchsia-300">{p.visa}</Badge> : null}</div>
+          {p.reason && <p className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm text-amber-100/90"><b className="text-amber-300">Why it&apos;s yours: </b>{p.reason}</p>}
           {p.applyVia && <p className="text-sm text-white/60"><span className="text-white/40">Apply via: </span>{p.applyVia}</p>}
           <div className="flex flex-wrap gap-2">
             {p.link && <Button variant="default" onClick={() => window.open(p.link, "_blank", "noopener")}><ExternalLink className="size-4" /> Open application page</Button>}
@@ -62,9 +62,9 @@ export function HumanTab() {
             {p.answers && <Button variant="outline" onClick={() => copy(p.answers, "Answers")}><ClipboardCopy className="size-4" /> Copy answers</Button>}
           </div>
           {(p.coverLetter || p.answers) && <details className="text-sm text-white/70"><summary className="cursor-pointer text-indigo-300">Read cover letter and answers</summary>
-            {p.coverLetter && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-3 font-sans text-[13px] leading-relaxed">{p.coverLetter}</pre>}
-            {p.answers && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-3 font-sans text-[13px] leading-relaxed">{p.answers}</pre>}</details>}
-          <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
+            {p.coverLetter && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-4 font-sans text-xs leading-relaxed">{p.coverLetter}</pre>}
+            {p.answers && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-4 font-sans text-xs leading-relaxed">{p.answers}</pre>}</details>}
+          <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
             <Button variant="outline" className="border-emerald-400/40 text-emerald-300" onClick={() => act(p, "applied")} disabled={!!busy}><Check className="size-4" /> I applied</Button>
             <Button variant="ghost" className="text-white/50" onClick={() => act(p, "dismiss")} disabled={!!busy}><X className="size-4" /> Dismiss</Button>
           </div>

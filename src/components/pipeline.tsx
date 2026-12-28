@@ -2,9 +2,9 @@
 import { motion } from "framer-motion";
 import type { Application } from "@/components/board";
 
-const REPLIED = ["phone-call", "interview-prepared", "interview", "assessment", "offer", "rejected"];
-const POSITIVE = ["phone-call", "interview-prepared", "interview", "assessment", "offer"];
-const INTERVIEW = ["interview-prepared", "interview", "offer"];
+export const REPLIED = ["phone-call", "interview-prepared", "interview", "assessment", "offer", "rejected"];
+export const POSITIVE = ["phone-call", "interview-prepared", "interview", "assessment", "offer"];
+export const INTERVIEW = ["interview-prepared", "interview", "offer"];
 const GROUPS: [string, (a: Application) => boolean][] = [
   ["Egypt", (a) => (a.route === "egypt" || (!a.route && a.region === "egypt"))],
   ["Europe", (a) => a.route === "europe"], ["Canada", (a) => a.route === "canada"], ["Australia", (a) => a.route === "australia"],
@@ -23,7 +23,7 @@ export function Pipeline({ items }: { items: Application[] }) {
   ];
   return (
     <section aria-label="Pipeline" className="mt-6 grid gap-6">
-      <div className="grid gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+      <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-6">
         <h2 className="font-semibold">Funnel</h2>
         {steps.map((s, i) => (
           <div key={s.label}>
@@ -35,11 +35,11 @@ export function Pipeline({ items }: { items: Application[] }) {
       </div>
       <div className="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.035]">
         <table className="w-full min-w-[520px] text-sm">
-          <caption className="p-5 pb-3 text-left font-semibold">Response rate by group</caption>
-          <thead><tr className="text-left text-xs uppercase tracking-wider text-white/45"><th className="px-5 py-2 font-medium">Group</th><th className="px-3 py-2 font-medium">Applied</th><th className="px-3 py-2 font-medium">Replies</th><th className="px-3 py-2 font-medium">Positive</th><th className="px-3 py-2 font-medium">Rejected</th><th className="px-5 py-2 font-medium">Reply rate</th></tr></thead>
+          <caption className="p-6 pb-4 text-left font-semibold">Response rate by group</caption>
+          <thead><tr className="text-left text-xs uppercase tracking-wider text-white/45"><th className="px-6 py-2 font-medium">Group</th><th className="px-4 py-2 font-medium">Applied</th><th className="px-4 py-2 font-medium">Replies</th><th className="px-4 py-2 font-medium">Positive</th><th className="px-4 py-2 font-medium">Rejected</th><th className="px-6 py-2 font-medium">Reply rate</th></tr></thead>
           <tbody>
             {GROUPS.map(([name, f]) => { const g = jobs.filter(f), r = g.filter((a) => REPLIED.includes(a.status)).length; return (
-              <tr key={name} className="border-t border-white/10"><th scope="row" className="px-5 py-2.5 text-left font-normal">{name}</th><td className="px-3 py-2.5 tabular-nums">{g.length}</td><td className="px-3 py-2.5 tabular-nums">{r}</td><td className="px-3 py-2.5 tabular-nums">{g.filter((a) => POSITIVE.includes(a.status)).length}</td><td className="px-3 py-2.5 tabular-nums">{g.filter((a) => a.status === "rejected").length}</td><td className="px-5 py-2.5 tabular-nums">{pct(r, g.length)}</td></tr>); })}
+              <tr key={name} className="border-t border-white/10"><th scope="row" className="px-6 py-2 text-left font-normal">{name}</th><td className="px-4 py-2 tabular-nums">{g.length}</td><td className="px-4 py-2 tabular-nums">{r}</td><td className="px-4 py-2 tabular-nums">{g.filter((a) => POSITIVE.includes(a.status)).length}</td><td className="px-4 py-2 tabular-nums">{g.filter((a) => a.status === "rejected").length}</td><td className="px-6 py-2 tabular-nums">{pct(r, g.length)}</td></tr>); })}
           </tbody>
         </table>
       </div>
