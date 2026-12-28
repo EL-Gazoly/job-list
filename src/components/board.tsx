@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { BarChart3, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink } from "lucide-react";
+import { BarChart3, Bot, CalendarClock, Globe2, Inbox, ListChecks, Mail, MapPin, Plane, Search, SkipForward, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Toggle } from "@/components/ui/toggle";
 import { AddForm } from "@/components/add-form";
-import { AutoPanel } from "@/components/auto-panel";
 import { Hero } from "@/components/hero";
 import { JobDialog } from "@/components/job-dialog";
 import { HumanTab } from "@/components/human-tab";
@@ -17,7 +17,7 @@ import { Pipeline } from "@/components/pipeline";
 import { SkippedTab } from "@/components/skipped-tab";
 import { daysSince, FOLLOW_UP_DAYS } from "@/lib/followup";
 import { DELETED, STATUSES, statusLabel, statusStyle } from "@/lib/status";
-import type { AutoRun, AutoSettings } from "@/lib/db";
+import { useLive } from "@/lib/useLive";
 
 export type Application = {
   id: string | number; company: string; role: string; region: "egypt" | "abroad" | string;
@@ -37,8 +37,6 @@ const needsFollow = (a: { status: string; date?: string }) => { const d = daysSi
 const routeOf = (a: { route?: string; region: string }) =>
   a.route && ["egypt", "europe", "canada", "australia"].includes(a.route) ? a.route : a.region === "egypt" ? "egypt" : "other";
 
-type Auto = { settings: AutoSettings | null; runs: AutoRun[] };
-
 function LiveDot({ at, ok }: { at: number; ok: boolean }) {
   const [now, setNow] = useState(at);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -51,44 +49,16 @@ function LiveDot({ at, ok }: { at: number; ok: boolean }) {
   );
 }
 
-export function Board({ items: initialItems, auto: initialAuto }: { items: Application[]; auto?: Auto }) {
+export function Board({ items: initialItems }: { items: Application[] }) {
   const [items, setItems] = useState(initialItems);
-  const [auto, setAuto] = useState(initialAuto);
-  const [ok, setOk] = useState(true);
-  const [updated, setUpdated] = useState(() => Date.now());
   const [fresh, setFresh] = useState<string[]>([]);
-  const ver = useRef("");
   const known = useRef(new Set(initialItems.map((a) => String(a.id))));
-
-  // Polling cadence: the free plan charges per document read, and each data refresh reads
-  // ~158 rows. 60s idle is plenty for a job board; after an action, refresh fast for a minute.
-  const fastUntil = useRef(0);
-  useEffect(() => {
-    let alive = true; let timer: ReturnType<typeof setTimeout>;
-    const tick = async () => {
-      if (document.visibilityState === "visible") {
-        try {
-          const r = await fetch(`/api/live?v=${ver.current}`, { cache: "no-store" });
-          if (!r.ok) throw new Error(String(r.status));
-          const j = await r.json();
-          if (!alive) return;
-          if (!j.unchanged) {
-            const added = (j.items as Application[]).map((a) => String(a.id)).filter((id) => !known.current.has(id));
-            (j.items as Application[]).forEach((a) => known.current.add(String(a.id)));
-            setItems(j.items); setAuto(j.auto);
-            if (added.length) { setFresh(added); setTimeout(() => alive && setFresh([]), 9000); }
-          }
-          ver.current = j.v; setOk(true); setUpdated(Date.now());
-        } catch { if (alive) setOk(false); }
-      }
-      const fast = Date.now() < fastUntil.current;
-      if (alive) timer = setTimeout(tick, fast ? 4000 : 60000);
-    };
-    const onVis = () => { if (document.visibilityState === "visible") { ver.current = ""; tick(); } };
-    document.addEventListener("visibilitychange", onVis);
-    timer = setTimeout(tick, 3000);
-    return () => { alive = false; clearTimeout(timer); document.removeEventListener("visibilitychange", onVis); };
-  }, []);
+  const { ok, updated } = useLive<{ items: Application[] }>("items", (d) => {
+    const added = d.items.map((a) => String(a.id)).filter((id) => !known.current.has(id));
+    d.items.forEach((a) => known.current.add(String(a.id)));
+    setItems(d.items);
+    if (added.length) { setFresh(added); setTimeout(() => setFresh([]), 9000); }
+  });
 
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
@@ -128,12 +98,11 @@ export function Board({ items: initialItems, auto: initialAuto }: { items: Appli
       />
 
       <div className="relative mx-auto max-w-6xl pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]">
-        {auto ? <AutoPanel key={`${auto.settings?.enabled}-${auto.settings?.dailyCap}-${auto.settings?.hourStart}-${auto.settings?.hourEnd}`} settings={auto.settings} runs={auto.runs} /> : null}
-
         <nav aria-label="Sections" className="mt-8 flex flex-wrap gap-2">
           {([["applications", "Applications", ListChecks], ["pipeline", "Pipeline", BarChart3], ["human", "Human-only", Inbox], ["skipped", "Skipped", SkipForward]] as const).map(([k, label, Icon]) => (
             <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm transition-colors ${tab === k ? "border-white bg-white text-black" : "border-white/10 bg-white/[0.04] text-white/70 hover:bg-white/10"}`}><Icon className="size-4" /> {label}</button>
           ))}
+          <Link href="/auto" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/70 transition-colors hover:bg-white/10"><Bot className="size-4" /> Auto-apply</Link>
         </nav>
         {tab === "pipeline" && <Pipeline items={items} />}
         {tab === "human" && <HumanTab />}

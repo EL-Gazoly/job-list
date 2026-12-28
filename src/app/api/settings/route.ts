@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   if (b.hourEnd !== undefined) { const n = int(b.hourEnd, 1, 24); if (n === null) return bad("End hour must be 1 to 24"); data.hourEnd = String(n); }
   if (Object.keys(data).length === 2) return bad("Nothing to change");
   try { await patch("settings", "auto", data); } catch { return bad("Could not save. Try again.", 502); }
-  revalidatePath("/");
+  revalidatePath("/auto");
   await bumpMeta();
   return NextResponse.json({ ok: true });
 }

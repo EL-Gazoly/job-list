@@ -54,7 +54,7 @@ export function AutoPanel({ settings, runs }: { settings: AutoSettings | null; r
           <div className="flex items-center gap-4">
             <div className="grid size-10 place-items-center rounded-xl bg-white/5"><Bot className="size-5 text-ambient" /></div>
             <div>
-              <h2 className="font-semibold">Auto-apply</h2>
+              <h1 className="font-semibold">Auto-apply</h1>
               <p className="text-xs text-white/50">Agent applies for you while you sleep</p>
             </div>
           </div>
